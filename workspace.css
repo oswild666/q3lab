@@ -1,0 +1,42 @@
+main{grid-template-columns:var(--left,220px) 6px minmax(0,1fr) 6px var(--right,260px);overflow:hidden}
+main>aside{min-width:0;min-height:0;overflow:auto;overflow-x:hidden;container-type:inline-size;border:0;align-content:start;scrollbar-width:thin}
+.splitter{background:var(--bg);border-inline:1px solid var(--line);cursor:col-resize;touch-action:none;min-width:0;outline-offset:-2px}
+.splitter:hover,.splitter:focus-visible,.splitter.dragging{background:var(--accent)}
+main>aside details,main>aside .group,main>aside label,main>aside div{min-width:0;overflow-wrap:anywhere}
+main>aside details:not([open])>summary{border-bottom:0}
+main>aside summary{white-space:normal;line-height:1.2;padding:3px 4px}
+main>aside .group{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));align-items:start;grid-auto-flow:row;gap:2px}
+main>aside .group> :is(details,textarea,div,canvas,small,label:not(.param),select){grid-column:1/-1}
+main>aside .param{grid-template-columns:minmax(0,1fr) minmax(48px,40%);gap:3px}
+main>aside :is(input,select,textarea,button,canvas){max-width:100%;min-width:0}
+main>aside :is(button,label){white-space:normal;overflow-wrap:anywhere}
+main>aside label>select,main>aside label>input[type=file]{display:block;width:100%}
+main>aside input[type=file]{width:100%;font-size:10px}
+main>aside #visualAxes>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+main>aside #visualAxes input{width:100%!important}
+main>aside #entities{max-height:35dvh;overflow:auto}
+#editbar{max-width:calc(100% - 6px);flex-wrap:wrap;justify-content:flex-end}
+header,footer{flex-wrap:wrap;min-width:0}header span{min-width:0;overflow-wrap:anywhere}
+@container (max-width:170px){main>aside .param{grid-template-columns:minmax(0,1fr)}main>aside .param input{text-align:left}}
+/* Shared Q3 lab skin: editor chrome only, not scene materials. */
+:root{--bg:#deddd3;--panel:#f0eee5;--ink:#303b38;--accent:#a9bdab;--line:#929d94}
+body.q3-shared{margin:0;background:var(--bg);color:var(--ink);font:11px/1.3 monospace;display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;overflow:hidden}
+.q3-shared header,.q3-shared footer{padding:3px 5px;display:flex;align-items:center;gap:4px;border:1px solid var(--line);background:var(--panel)}
+.q3-shared :is(button,input,select,textarea){font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:0;padding:2px 4px;accent-color:var(--accent);min-width:0}
+.q3-shared button{margin:0;cursor:pointer;width:auto}.q3-shared button:hover,.q3-shared button.active,.q3-shared summary:hover{background:var(--accent)}
+.q3-shared main.q3-dock{display:grid;grid-template-columns:var(--left,240px) 6px minmax(0,1fr) 6px var(--right,240px);min-height:0;overflow:hidden}
+.q3-shared main[data-docks=left]{grid-template-columns:var(--left,240px) 6px minmax(0,1fr)}
+.q3-shared main[data-docks=right]{grid-template-columns:minmax(0,1fr) 6px var(--right,240px)}
+.q3-shared main>aside{width:auto;min-width:0;max-width:none;resize:none;padding:2px;background:var(--panel);overflow:auto;order:0}
+.q3-shared #view{grid-column:auto;grid-row:auto;order:0;height:auto;min-height:0;min-width:0;position:relative;overflow:hidden;background:var(--bg)}
+.q3-shared .splitter{display:block;background:var(--bg);border-color:var(--line)}.q3-shared .splitter:hover,.q3-shared .splitter.dragging{background:var(--accent)}
+.q3-shared details{padding:0;margin:0 0 2px;border:1px solid var(--line);background:var(--panel)}.q3-shared summary{padding:3px 4px;background:var(--bg);font-weight:bold;cursor:pointer;user-select:none}.q3-shared details[open]>summary{border-bottom:1px solid var(--line)}
+.q3-shared .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:3px;padding:3px}.q3-shared .controls>*{min-width:0;margin:0}.q3-shared .controls button{min-height:0}.q3-shared aside label{margin:3px;display:block}.q3-shared aside label input:not([type=checkbox]){width:100%}.q3-shared input[type=checkbox]{width:auto}.q3-shared aside>details>button{margin:2px}.q3-shared dialog{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
+.q3-shared .q3-row-split{height:6px;cursor:row-resize;touch-action:none;border-block:1px solid var(--line)}.q3-shared .q3-row-split:after{display:none}
+body.q3-character{grid-template-rows:auto minmax(0,1fr) 6px auto auto}body.q3-character #timeline{max-height:80vh;overflow:auto}body.q3-animation{display:block;height:auto;min-height:100dvh;overflow:auto}.q3-animation main{height:55vh}.q3-animation>section{overflow:auto;min-height:48px;padding:3px;border-color:var(--line)}
+.q3-shared #panel>details>label{padding:2px 4px}.q3-shared #panel>details>label span{display:block}.q3-shared #panel>details>button{width:calc(100% - 4px)}
+/* Building Studio: shared editor chrome, preserve scene and plan colors. */
+.q3-building *{box-sizing:border-box}.q3-building [hidden]{display:none!important}.q3-building main{height:auto;min-height:0}.q3-building header{min-height:0}.q3-building header a{color:var(--ink)}.q3-building #view{display:flex;flex-direction:column}.q3-building nav{display:flex;flex-wrap:wrap;gap:3px;padding:3px;background:var(--panel);border-bottom:1px solid var(--line)}.q3-building #stage{position:relative;flex:1;min-height:0;overflow:hidden}.q3-building #stage canvas{position:absolute;inset:0;width:100%;height:100%}.q3-building #sheet{background:#f8f7ef}.q3-building #mode{width:100%}.q3-building #load{display:none}.q3-building #msg{margin-left:auto}.q3-building #note{white-space:pre-line;padding:4px;background:var(--bg)}.q3-building #err{color:#b98270}.q3-building :is(aside,dialog) :is(fieldset,button,select,input,label,div){border-radius:0!important}.q3-building :is(aside,dialog) :is(button,select,input,textarea){font:inherit!important;color:var(--ink)!important;background:var(--panel)!important;border-color:var(--line)!important}.q3-building :is(button.on,button.primary,button:hover){background:var(--accent)!important;color:var(--ink)!important}.q3-building aside fieldset{min-width:0;background:var(--panel)!important;border-color:var(--line)!important}.q3-building aside h3{font:inherit;font-weight:bold;color:var(--ink)}.q3-building aside label{overflow-wrap:anywhere}.q3-building button:disabled{opacity:.5}.q3-building aside details>div{padding:3px}.q3-building small{color:var(--ink)}
+.q3-building #modTools{display:flex;gap:3px;align-items:center;flex-wrap:wrap}.q3-building #modTools button{font-size:11px;padding:3px 6px}.q3-mod-menu{position:fixed;z-index:9999;display:grid;gap:2px;padding:5px;background:var(--panel,#deddd3);border:1px solid var(--border,#929d94);box-shadow:2px 3px 8px #0003}.q3-mod-menu[hidden]{display:none}.q3-mod-menu button{text-align:left;font-size:12px;padding:5px 8px}
+.q3-sketch main{height:auto}.q3-sketch .viewLabels span{background:var(--panel);color:var(--ink);border-color:var(--line)}.q3-sketch header a{color:var(--ink)}.q3-sketch #sceneTree{display:grid;gap:2px}.q3-sketch #sceneTree button{display:block;width:100%;text-align:left}.q3-sketch button[aria-pressed=true]{background:var(--accent)}
+.q3-inline-help{position:fixed;right:12px;top:64px;z-index:10000;max-width:min(420px,90vw);padding:10px;background:var(--panel,#efefed);color:var(--ink,#303b38);border:1px solid var(--line,#929d94);box-shadow:0 3px 12px #0003}.q3-inline-help[hidden]{display:none}.q3-inline-help p{margin:8px 0}.q3-inline-help a{color:inherit;text-decoration:underline}

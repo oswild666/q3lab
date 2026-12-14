@@ -1,0 +1,2 @@
+import {tileRecordKey} from './world-tiles-store.mjs';
+export function completeWorld(name,items,archived){const active=structuredClone(items),base=active.find(p=>p.terrain?.worldVersion);if(!base)throw Error('Create a world tile first');const keys=new Set(active.filter(p=>p.terrain?.worldVersion).map(p=>tileRecordKey(name,p)));const extra=[];for(const p of archived){const k=tileRecordKey(name,p);if(!keys.has(k)){keys.add(k);extra.push(structuredClone(p));}}return {version:2,kind:'q3lab-world',name:name.trim(),items:active,archived:extra};}

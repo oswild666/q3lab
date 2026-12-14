@@ -1,0 +1,4 @@
+export const views=['persp','top','front','side'];
+export function nextView(v){return views[(views.indexOf(v)+1)%4]}
+export function layout(w,h,mode,active){if(mode!=='all')return [{id:active,x:0,y:0,w,h}];const a=Math.floor(w/2),b=Math.floor(h/2);return [{id:'persp',x:0,y:0,w:a,h:b},{id:'top',x:a,y:0,w:w-a,h:b},{id:'front',x:0,y:b,w:a,h:h-b},{id:'side',x:a,y:b,w:w-a,h:h-b}]}
+export function projectedBrush(a,b,view,depth,type,grid){const u=Math.abs(b[0]-a[0]),v=Math.abs(b[1]-a[1]),m=(a[0]+b[0])/2,n=(a[1]+b[1])/2;if(u<grid||v<grid||!Number.isFinite(depth)||depth<=0)throw Error('Invalid brush size');const p={type,x:0,y:0,z:0,w:depth,h:depth,d:depth,style:'plain',rotation:0,collision:true};if(view==='front')Object.assign(p,{x:m,y:Math.min(a[1],b[1]),w:u,h:v});else if(view==='side')Object.assign(p,{z:m,y:Math.min(a[1],b[1]),d:u,h:v});else Object.assign(p,{x:m,z:n,w:u,d:v});if(type==='plane')p.h=.02;return p}

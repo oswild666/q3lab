@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';
+import {wantedTiles,WorldPreviewStream} from './world-streaming.mjs';
+assert.equal(wantedTiles(-1,-1)[0].key,'-1:-1');let disposed=[];const s=new WorldPreviewStream({load:async t=>t.key,dispose:v=>disposed.push(v)});s.update(wantedTiles(0,0));for(let i=0;i<9;i++)await s.tick();assert.equal(s.live.size,9);s.update(wantedTiles(128,0));assert.equal(s.live.size,6);assert.equal(disposed.length,3);const pending=s.tick();s.reset();await pending;assert.equal(s.live.size,0);assert.equal(disposed.length,10);console.log('PASS bounded residency, negative addresses, eviction, stale completion');

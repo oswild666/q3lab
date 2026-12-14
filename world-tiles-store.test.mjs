@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';
+import {archiveTile,tileRecordKey} from './world-tiles-store.mjs';
+const p={terrain:{tx:-1,tz:2,seed:42,edits:[]}};assert.equal(tileRecordKey('a',p),tileRecordKey('a',{terrain:{...p.terrain,edits:[1]}}));assert.notEqual(tileRecordKey('a',p),tileRecordKey('b',p));let removed=false;const remove=()=>removed=true;await assert.rejects(archiveTile({store:{save:async()=>{throw Error('quota')}},name:'a',p,isCurrent:()=>true,remove}));assert(!removed);assert.equal(await archiveTile({store:{save:async()=>{}},name:'a',p,isCurrent:()=>false,remove}),false);assert(!removed);assert(await archiveTile({store:{save:async()=>{}},name:'a',p,isCurrent:()=>true,remove}));assert(removed);console.log('PASS archive transaction ordering and namespace');
