@@ -1,0 +1,8 @@
+import {hull,convexRecipe} from './convex-brush.mjs';
+import {faceKey,materialRecipe,faceUV} from './brush-material.mjs';
+import {floorRecipe,floorPeriod} from './floor-surface.mjs';
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
+const world=(p,v)=>{const a=(p.rotation||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [v[0]*c+v[2]*s+p.x,v[1]+(p.y||0),-v[0]*s+v[2]*c+p.z];};
+const local=(p,v)=>{const a=-(p.rotation||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=v[0]-p.x,z=v[2]-p.z;return [x*c+z*s,v[1]-(p.y||0),-x*s+z*c];};
+export function transferMaterials(source,target,{cut,indices=false}={}){if(!source.convex)return target;const a=hull(source.convex),b=hull(target.convex),out={};for(const f of b.faces){const pts=f.map(i=>local(source,world(target,target.convex[i])));let j=a.faces.findIndex((g,k)=>pts.every(v=>Math.abs(dot(a.planes[k].n,v)-a.planes[k].d)<1e-5));if(j<0&&indices)j=a.faces.findIndex(g=>faceKey(g)===faceKey(f));const old=j<0?cut:source.faceMaterials?.[faceKey(a.faces[j])];if(!old)continue;const q=materialRecipe(old);if(j>=0&&q.lock==='local'){const period=q.style==='plain'?[1,1]:floorPeriod(floorRecipe(q));const u=faceUV(pts[0],a.planes[j].n,source,q,period),v=faceUV(target.convex[f[0]],b.planes[b.faces.indexOf(f)].n,target,q,period);q.shiftU+=u[0]-v[0];q.shiftV+=u[1]-v[1];}out[faceKey(f)]=q;}return {...target,faceMaterials:out};}
+export function continuousRecipe(p,points,options={}){const a=(p.rotation||0)*Math.PI/180,q=convexRecipe(p,points),dx=q.x-p.x,dz=q.z-p.z;q.x=p.x+dx*Math.cos(a)+dz*Math.sin(a);q.z=p.z-dx*Math.sin(a)+dz*Math.cos(a);return transferMaterials(p,q,options);}

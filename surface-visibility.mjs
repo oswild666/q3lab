@@ -1,0 +1,4 @@
+import {hull,boxPoints} from './convex-brush.mjs';
+import {faceKey} from './brush-material.mjs';
+const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), E=1e-6;
+export function coveredFaces(items){const solids=items.map((p,i)=>{if(!p.convex||p.collision===false)return null;const a=hull(p.convex),r=(p.rotation||0)*Math.PI/180,c=Math.cos(r),s=Math.sin(r),rot=([x,y,z])=>[x*c+z*s,y,-x*s+z*c],o=[p.x||0,p.y||0,p.z||0],v=p.convex.map(q=>rot(q).map((x,j)=>x+o[j]));return {i,v,faces:a.faces,planes:a.planes.map(q=>{const n=rot(q.n);return {n,d:q.d+dot(n,o)};})};}).filter(Boolean);if(solids.length>256)throw Error('Visibility analysis limit: 256 convex brushes');const out=new Map();for(const a of solids){const keys=[];a.faces.forEach((f,j)=>{const p=a.planes[j];if(solids.some(b=>b!==a&&b.planes.some(q=>dot(p.n,q.n)<-1+E&&Math.abs(p.d+q.d)<E)&&f.every(k=>b.planes.every(q=>dot(q.n,a.v[k])<=q.d+E))))keys.push(faceKey(f));});if(keys.length)out.set(a.i,keys);}return out;}

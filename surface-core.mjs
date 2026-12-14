@@ -1,0 +1,6 @@
+import {floorStyles,floorRecipe} from './floor-surface.mjs';
+import {defaults,generate,styles} from './architecture-core.mjs';
+export const faces=['front','back','left','right','top','bottom'];
+export function faceSpec(p,f){const {w,h,d}=p;return ({front:[w,h,[0,h/2,d/2],[0,0,0]],back:[w,h,[0,h/2,-d/2],[0,Math.PI,0]],left:[d,h,[-w/2,h/2,0],[0,-Math.PI/2,0]],right:[d,h,[w/2,h/2,0],[0,Math.PI/2,0]],top:[w,d,[0,h,0],[-Math.PI/2,0,0]],bottom:[w,d,[0,0,0],[Math.PI/2,0,0]]})[f];}
+export function surfaceRecipe(p,f){const v=p.surfaces?.[f]??{style:p.style||'plain'};if(v.style==='plain')return null;if(Object.hasOwn(floorStyles,v.style)){if(f!=='top')throw Error('Floor finish requires top face');floorRecipe(v);return null;}if(!Object.hasOwn(styles,v.style))throw Error('Unknown surface');const [width,height]=faceSpec(p,f);const q={...defaults(v.style),...v,width,height};return {q,parts:generate(q)};}
+export function assign(p,f,v){if(f!=='all'&&!faces.includes(f))throw Error('Unknown face');if(!['box','plane'].includes(p.type))throw Error('Per-face surfaces require box or plane');const n=structuredClone(p);n.surfaces??={};for(const k of f==='all'?faces:[f]){n.surfaces[k]=structuredClone(v);surfaceRecipe(n,k);}return n;}
