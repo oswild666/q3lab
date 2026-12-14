@@ -1,0 +1,14 @@
+import {cleanTracks,channelValue} from './keyframes.mjs';
+export function generateLocomotion({speed=1.4,cadence=2,duty=.65,lift=.12,cycles=2,reach=.8,backward=false,fps=30}={}){
+ if(![speed,cadence,duty,lift,cycles,reach].every(Number.isFinite)||speed<0||cadence<.5||cadence>5||duty<.2||duty>.85||lift<0||lift>.35||reach<.3||reach>1||cycles<1||cycles>8||!Number.isInteger(cycles))throw Error('Invalid locomotion parameters');
+ const period=2/cadence,duration=period*cycles,travel=speed*duration,half=speed*period*duty/2,base=Math.sqrt((reach-.015)**2-half**2);
+ if(duration>30||travel>20||!Number.isFinite(base)||base<.25||lift>=base)throw Error('Unreachable stride: reduce speed, increase cadence or reduce cycles');
+ const sign=backward?-1:1,tracks=Array.from({length:15},()=>[]),times=new Set([0,duration]);
+ for(let i=0;i<=cycles*2;i++){for(const phase of [0,duty,1]){const t=(i/2+phase)*period;if(t<=duration)times.add(+t.toFixed(9));}}
+ for(let i=0;i<=cycles*24;i++)times.add(i*duration/(cycles*24));
+ const ts=[...times].sort((a,b)=>a-b).filter((t,i,a)=>!i||t-a[i-1]>1e-6);if(ts.length>300)throw Error('Too many keys');
+ for(const t of ts){const vals=[0,-.4,0,0,-.4,0,0,0,0,0,0,0,0,sign*speed*t,0];for(let i=0;i<2;i++){const p=(t/period+i*.5)%1,u=(p-duty)/(1-duty),s=p<duty?0:u*u*(3-2*u);vals[6+i*2]=-base+(p<duty?0:lift*Math.sin(Math.PI*u));vals[7+i*2]=sign*(p<duty?half-speed*period*p:-half+2*half*s);vals[i*3+2]=-sign*.18*Math.cos(2*Math.PI*p);}
+ vals.forEach((value,j)=>tracks[j].push({time:t,value,mode:'linear'}));}
+ return cleanTracks({version:3,name:backward?'Backward locomotion':'Forward locomotion',duration,fps,tracks});
+}
+export function lockFoot(c,side,start,end){if(![0,1].includes(side)||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>c.duration||end<=start)throw Error('Invalid contact interval');const a=structuredClone(c),z=7+side*2,y=z-1,anchor=channelValue(c.tracks[z],start)+channelValue(c.tracks[13],start),height=channelValue(c.tracks[y],start);if(c.tracks[14].some(k=>Math.abs(k.value)>1e-6)||c.tracks[11].some(k=>Math.abs(k.value)>1e-6))throw Error('Foot lock requires straight Z motion (no X or yaw)');const times=[start,end,...c.tracks[13].filter(k=>k.time>start&&k.time<end).map(k=>k.time),...c.tracks[12].filter(k=>k.time>start&&k.time<end).map(k=>k.time)];for(let i=1;i<Math.ceil((end-start)*30);i++)times.push(start+i*(end-start)/Math.ceil((end-start)*30));const rootY=channelValue(c.tracks[12],start);for(const j of [y,z]){const keys=a.tracks[j].filter(k=>k.time<start-1e-6||k.time>end+1e-6);for(const t of [...new Set(times)].sort((a,b)=>a-b)){const value=j===z?anchor-channelValue(c.tracks[13],t):height+rootY-channelValue(c.tracks[12],t);if(Math.abs(value)>1)throw Error('Lock exceeds target range');if(!keys.some(k=>Math.abs(k.time-t)<1e-6))keys.push({time:t,value,mode:'linear'});}a.tracks[j]=keys;}return cleanTracks(a);}

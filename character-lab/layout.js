@@ -1,0 +1,14 @@
+(()=>{
+ const main=document.getElementById('workspace'), key='q3-character-layout-v1';
+ const defaults={left:240,right:240,groups:{}}; let state;
+ try {state={...defaults,...JSON.parse(localStorage.getItem(key)||'{}')}} catch {state={...defaults}}
+ state.groups=state.groups||{};
+ const save=()=>{try{localStorage.setItem(key,JSON.stringify(state))}catch{}};
+ const limits=()=>{const w=main.clientWidth;return {min:w<850?125:165,total:Math.max(250,w-14-Math.min(360,Math.max(210,w*.34)))}};
+ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ function render(){const {min,total}=limits();let l=Math.max(min,Number(state.left)||240),r=Math.max(min,Number(state.right)||240);if(l+r>total){const extra=Math.max(0,total-2*min),sum=l+r-2*min;l=min+extra*(l-min)/(sum||1);r=total-l;} main.style.setProperty('--left',`${l}px`);main.style.setProperty('--right',`${r}px`);for(const [side,n] of [['left',l],['right',r]]){const el=document.getElementById(side+'-split');el.setAttribute('aria-valuemin',min);el.setAttribute('aria-valuemax',Math.round(total-min));el.setAttribute('aria-valuenow',Math.round(n));}}
+ function set(side,value){const {min,total}=limits(),other=side==='left'?'right':'left';const actual=document.getElementById(other+'-panel').getBoundingClientRect().width;state[other]=actual;state[side]=clamp(value,min,Math.max(min,total-actual));render();save();}
+ for(const side of ['left','right']){const el=document.getElementById(side+'-split');let drag=null;el.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();drag={x:e.clientX,width:document.getElementById(side+'-panel').getBoundingClientRect().width};el.setPointerCapture(e.pointerId);el.classList.add('dragging');document.body.style.userSelect='none';});el.addEventListener('pointermove',e=>{if(drag)set(side,drag.width+(e.clientX-drag.x)*(side==='left'?1:-1));});const end=()=>{drag=null;el.classList.remove('dragging');document.body.style.userSelect='';};for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,end);el.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();e.stopPropagation();const w=document.getElementById(side+'-panel').getBoundingClientRect().width;set(side,e.key==='Home'?0:e.key==='End'?1e6:w+(e.key==='ArrowRight'?1:-1)*(side==='left'?1:-1)*(e.shiftKey?40:10));});}
+ const groups=[...document.querySelectorAll('details[data-group]')];for(const g of groups){g.open=state.groups[g.dataset.group]!==false;g.addEventListener('toggle',()=>{state.groups[g.dataset.group]=g.open;save();});}
+ document.getElementById('layout-reset').addEventListener('click',()=>{state={left:240,right:240,groups:{}};for(const g of groups)g.open=true;render();save();});new ResizeObserver(render).observe(main);render();
+})();

@@ -1,0 +1,3 @@
+export function cleanPose(p){if(!Array.isArray(p)||p.length!==5||p.some(a=>!Array.isArray(a)||a.length!==3||a.some(n=>typeof n!=='number'||!Number.isFinite(n))))throw Error('Invalid pose targets');return p.map((a,i)=>a.map((n,j)=>(i===4&&j!==0||i>=2&&i<4&&j===0)?0:Math.max(-1,Math.min(1,n))));}
+export function blendPose(a,b,t){a=cleanPose(a);b=cleanPose(b);t=Math.max(0,Math.min(1,t));return a.map((v,i)=>v.map((n,j)=>n+(b[i][j]-n)*t));}
+export function cleanLibrary(data){if(!Array.isArray(data)||data.length>100)throw Error('Expected up to 100 poses');return data.map(p=>{if(typeof p.name!=='string'||!p.name.trim())throw Error('Invalid name');return {name:p.name.trim().slice(0,80),targets:cleanPose(p.targets)};});}

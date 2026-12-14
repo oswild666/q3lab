@@ -1,0 +1,1 @@
+export function solve2(a,b,y,z){const r=Math.hypot(y,z),d=Math.max(Math.abs(a-b)+.0001,Math.min(a+b-.0001,r));const knee=-Math.acos(Math.max(-1,Math.min(1,(d*d-a*a-b*b)/(2*a*b))));return {hip:Math.atan2(-z,-y)-Math.atan2(b*Math.sin(knee),a+b*Math.cos(knee)),knee};}

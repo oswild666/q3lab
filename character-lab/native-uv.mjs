@@ -1,0 +1,2 @@
+export function cleanNative(a){return Array.isArray(a)&&a.length<=12000&&a.length%2===0&&a.every(v=>Number.isFinite(v)&&v>=-2&&v<=3)?a.slice():null;}
+export function applyNative(g,appearance){const uv=g.attributes.uv;for(const [key,indices] of Object.entries(g.userData.uvZones||{})){const a=cleanNative(appearance.textures?.[key]?.native);if(a&&a.length===indices.length*2)indices.forEach((v,i)=>uv.setXY(v,a[i*2],a[i*2+1]));}uv.needsUpdate=true;}

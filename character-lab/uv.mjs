@@ -1,0 +1,5 @@
+export const N=5;
+export const grid=()=>Array.from({length:N*N},(_,i)=>[i%N/(N-1),Math.floor(i/N)/(N-1)]);
+export function cleanGrid(g){return Array.isArray(g)&&g.length===N*N&&g.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))?g.map(p=>p.map(x=>Math.max(-1,Math.min(2,x)))):grid();}
+export function triangles(){const t=[];for(let y=0;y<N-1;y++)for(let x=0;x<N-1;x++){const i=y*N+x;t.push([i,i+1,i+N],[i+1,i+N+1,i+N]);}return t;}
+export function warp(ctx,img,points){const w=ctx.canvas.width,h=ctx.canvas.height;const src=grid().map(([x,y])=>[x*img.width,y*img.height]);const dst=cleanGrid(points).map(([x,y])=>[x*w,y*h]);for(const ids of triangles()){const [[x0,y0],[x1,y1],[x2,y2]]=ids.map(i=>src[i]);const [[u0,v0],[u1,v1],[u2,v2]]=ids.map(i=>dst[i]);const dx=x1-x0,dy=y1-y0,ex=x2-x0,ey=y2-y0,det=dx*ey-dy*ex;const a=((u1-u0)*ey-(u2-u0)*dy)/det,c=(dx*(u2-u0)-ex*(u1-u0))/det,b=((v1-v0)*ey-(v2-v0)*dy)/det,d=(dx*(v2-v0)-ex*(v1-v0))/det;ctx.save();ctx.beginPath();ctx.moveTo(u0,v0);ctx.lineTo(u1,v1);ctx.lineTo(u2,v2);ctx.closePath();ctx.clip();ctx.transform(a,b,c,d,u0-a*x0-c*y0,v0-b*x0-d*y0);ctx.drawImage(img,0,0);ctx.restore();}}
