@@ -1,0 +1,5 @@
+export const shapes=['box','sphere','cylinder','cone','wedge','plane'];
+export const snap=(n,g)=>Math.round(n/g)*g;
+export function brush(a,b,h,type='box',grid=.25){if(!shapes.includes(type)||!Number.isFinite(grid)||grid<=0||![...a,...b,h].every(Number.isFinite)||h<=0)throw Error('Invalid brush');const [x,z]=a.map(n=>snap(n,grid)),[X,Z]=b.map(n=>snap(n,grid));if(x===X||z===Z)throw Error('Brush too small');return {type,x:(x+X)/2,z:(z+Z)/2,y:0,w:Math.abs(X-x),d:Math.abs(Z-z),h:type==='plane'?.02:h,style:'plain',rotation:0,collision:true};}
+export function validateBrush(p){if(!shapes.includes(p.type)||![p.x,p.z,p.y??0,p.w,p.h,p.d,p.rotation??0].every(Number.isFinite)||[p.w,p.h,p.d].some(n=>n<=0||n>200))throw Error('Invalid brush dimensions');return p;}
+export class History{constructor(limit=50){this.limit=limit;this.past=[];this.future=[]}push(v){this.past.push(structuredClone(v));if(this.past.length>this.limit)this.past.shift();this.future=[]}undo(v){if(!this.past.length)return null;this.future.push(structuredClone(v));return this.past.pop()}redo(v){if(!this.future.length)return null;this.past.push(structuredClone(v));return this.future.pop()}}

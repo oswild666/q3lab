@@ -1,0 +1,3 @@
+import {tileAddress} from './terrain-world.mjs';
+// Conservative rectangular coverage: no writes until every required tile is editable.
+export function requireCorridorTiles(items,c){const r=c.width/2+c.shoulder,lo=tileAddress(Math.min(c.a[0],c.b[0])-r,Math.min(c.a[1],c.b[1])-r),hi=tileAddress(Math.max(c.a[0],c.b[0])+r,Math.max(c.a[1],c.b[1])+r);const map=new Map(items.filter(p=>p.terrain?.worldVersion).map(p=>[`${p.terrain.tx}:${p.terrain.tz}`,p]));for(let z=lo.tz;z<=hi.tz;z++)for(let x=lo.tx;x<=hi.tx;x++)if(!map.has(`${x}:${z}`))throw Error(`Promote tile ${x}:${z} before construction`);return map;}

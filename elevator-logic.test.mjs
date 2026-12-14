@@ -1,0 +1,2 @@
+import assert from 'node:assert/strict';import {Elevator} from './elevator-logic.mjs';
+const e=new Elevator([0,3.4,6.8]);e.call(2);e.call(1);for(let i=0;i<2400;i++){e.tick(1/120);if(e.state==='moving')assert.equal(e.open,0);}assert.equal(e.floor,1);assert.equal(e.y,3.4);e.call(1);for(let i=0;i<180;i++)e.tick(1/120);assert.equal(e.open,1);for(let i=0;i<600;i++)e.tick(1/120,true);assert.equal(e.open,1);console.log('Elevator queue, interlock and obstruction passed');

@@ -1,0 +1,6 @@
+import * as T from 'three';
+export function decoLeaf(q,leaf,w,box,wood,glass){const h=q.height,gold=new T.MeshStandardMaterial({color:q.gold,metalness:.7,roughness:.32}),dark=new T.MeshStandardMaterial({color:'#302522'}),z=q.depth/2+.012;
+const bar=(a,b,m=gold)=>{const dx=b[0]-a[0],dy=b[1]-a[1];const o=box(leaf,Math.hypot(dx,dy),.018,.018,(a[0]+b[0])/2,(a[1]+b[1])/2,z,m);o.rotation.z=Math.atan2(dy,dx);};
+const path=(pts,m)=>pts.slice(1).forEach((p,i)=>bar(pts[i],p,m));
+if(q.type==='decoGlass'){box(leaf,w*.82,h*.9,.024,0,h/2,0,glass);for(const x of [-w*.455,w*.455])box(leaf,w*.09,h,q.depth,x,h/2,0,wood);for(const y of [h*.035,h*.965])box(leaf,w,h*.07,q.depth,0,y,0,wood);for(const r of [.22,.36])path(Array.from({length:25},(_,i)=>{const a=-Math.PI/2+i*Math.PI/24;return [-w*.36+w*r*Math.cos(a),h*.67+h*r*.48*Math.sin(a)];}),wood);path([[-w*.4,h*.9],[w*.4,h*.65],[-w*.4,h*.35],[w*.4,h*.1]],wood);for(let i=1;i<5;i++)bar([-w*.4,h*i*.1],[w*.4,h*i*.1],wood);}
+else{box(leaf,w,h,q.depth,0,h/2,0,dark);for(let j=0;j<3;j++){const cy=h*(.12+j*.29);for(let i=0;i<=8;i++){const a=i*Math.PI/8;bar([0,cy],[w*.43*Math.cos(a),cy+h*.24*Math.sin(a)]);}path(Array.from({length:25},(_,i)=>{const a=i*Math.PI/24;return [w*.43*Math.cos(a),cy+h*.24*Math.sin(a)];}));}for(const x of [-w*.45,w*.45])bar([x,.04],[x,h-.04]);}}

@@ -1,0 +1,20 @@
+{
+  "schema": "q3lab",
+  "version": 1,
+  "settings": {
+    "speed": 320,
+    "accel": 10,
+    "friction": 6,
+    "step": 18,
+    "air": 1,
+    "gravity": 800,
+    "jump": 270,
+    "auto": false,
+    "debug": true,
+    "capsuleDebug": false,
+    "railRange": 200,
+    "railLife": 0.5,
+    "railRadius": 0.025,
+    "railImpulse": 5
+  }
+}

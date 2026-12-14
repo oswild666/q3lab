@@ -1,0 +1,2 @@
+import assert from 'node:assert/strict';import {EntityStream} from './entity-stream.mjs';
+let removed=0;const e=new EntityStream({create:()=>({}),update:()=>{},remove:()=>removed++});e.add(1,{x:0,y:0,z:0,phase:0});e.add(2,{x:100,y:0,z:0,phase:0});e.update(0,0,.1);assert.equal(e.live.get(1).tier,'near');assert.equal(e.live.get(2).tier,'far');e.update(500,0,1);assert.equal(removed,2);assert.equal(e.snapshot()[0][1].phase,.1);e.update(0,0,.1);assert.equal(e.live.size,2);e.clear();assert.equal(e.states.size,0);console.log('entity streaming OK');

@@ -1,0 +1,2 @@
+import {engineeringJob} from './engineering-jobs.mjs';
+export async function runEngineering(job){if(typeof Worker==='undefined')return engineeringJob(job);const w=new Worker(new URL('./engineering-worker.mjs',import.meta.url),{type:'module'});let timer;try{return await new Promise((ok,fail)=>{timer=setTimeout(()=>fail(Error('Engineering worker timeout')),60000);w.onmessage=({data})=>data.error?fail(Error(data.error)):ok(data.result);w.onerror=()=>fail(Error('Engineering worker failed'));w.postMessage(job);});}finally{clearTimeout(timer);w.terminate();}}

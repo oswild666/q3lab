@@ -1,0 +1,3 @@
+export const defaultCurve='[[0.1,0.1],[0.95,0.15],[0.05,0.85],[0.9,0.9]]';
+export function curvePoints(value){const p=typeof value==='string'?JSON.parse(value):value;if(!Array.isArray(p)||p.length<4||p.length>25||(p.length-1)%3||p.some(v=>!Array.isArray(v)||v.length!==2||v.some(x=>!Number.isFinite(x)||x<0||x>1)))throw Error('Curve needs 3n+1 normalized XY points');return p;}
+export function sampleCurve(value,steps=24){const p=curvePoints(value),out=[];for(let k=0;k<p.length-1;k+=3)for(let i=k?1:0;i<=steps;i++){const t=i/steps,u=1-t;const v=[0,1].map(j=>u**3*p[k][j]+3*u*u*t*p[k+1][j]+3*u*t*t*p[k+2][j]+t**3*p[k+3][j]);if(!out.length||Math.hypot(v[0]-out.at(-1)[0],v[1]-out.at(-1)[1])>1e-6)out.push(v);}if(out.length<2)throw Error('Empty curve');return out;}

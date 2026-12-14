@@ -1,0 +1,2 @@
+import assert from 'node:assert/strict';import {circulation,liftPose} from './circulation-core.mjs';
+let count=0;for(const storeys of [2,5,16])for(const height of [2.5,3.2,5])for(const units of [2,4,6]){const q=circulation({storeys,height,units});assert(q.stairs.rise<=.18);assert.equal(q.parts.filter(p=>p.kind==='stair').length,(storeys-1)*q.stairs.steps);assert.equal(q.lift.stops.length,storeys);assert(q.parts.every(p=>p.w>0&&p.h>0&&p.d>0));assert.equal(liftPose(q,storeys-1,1).length,7);count++;}console.log(count+' circulation cases passed');

@@ -1,0 +1,4 @@
+// Recipe snapshots avoid stale meshes even when recipes are mutated in place.
+export function sceneKeys(items){const terrain=JSON.stringify(items.filter(p=>p.terrain));return items.map(p=>JSON.stringify([p,p.terrain||p.terrainFit&&p.terrainFit!=='off'?terrain:null]));}
+export function reconcileScene(old,items,keys,wanted,create,dispose){const next=[],created=[],used=new Set();try{for(let i=0;i<items.length;i++){const e=old.get(items[i].objectId);if(e&&e.key===keys[i]&&e.resident===wanted[i]){next.push(e);used.add(e);}else{const n={key:keys[i],resident:wanted[i],node:create(items[i],wanted[i])};next.push(n);created.push(n);}}}catch(e){for(const n of created)dispose(n.node);throw e;}return {next,removed:[...old.values()].filter(e=>!used.has(e)),created:created.length,reused:used.size};}
+export function lodWanted(distance,previous,near=80,far=100){return previous?distance>near:distance>far;}
